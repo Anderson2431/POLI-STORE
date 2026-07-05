@@ -5,52 +5,38 @@
 #include <stdlib.h>
 #include <string.h>
 
-// ==========================================
-// 1. ESTRUCTURAS DE DATOS (Memoria Dinámica)
-// ==========================================
-
-// Estructura para el Producto
-typedef struct {
-    char codigo[20];
+// Estructura principal para los Productos
+typedef struct Producto {
+    int id;
     char nombre[50];
     int stock;
-    int stock_minimo;
-    float precio_compra;
-    float precio_venta;
-    char tipo_iva[10]; // "0%", "12%", "15%" o "exento"
+    float precioBase;
+    float precioFinal;
+    char tipoIVA[10]; // "0%", "12%", "15%", "EXENTO"
+    struct Producto* siguiente;
 } Producto;
 
-// Nodo para la lista enlazada de productos (Punteros)
-typedef struct NodoProducto {
-    Producto datos;
-    struct NodoProducto* siguiente;
-} NodoProducto;
-
-// Estructura para el histórico de movimientos
-typedef struct {
-    char codigo_producto[20];
-    char tipo_movimiento[15]; // "COMPRA" o "AJUSTE"
+// Estructura para el Historial de Movimientos
+typedef struct Movimiento {
+    int idProducto;
+    char tipo[20];    // "COMPRA" o "AJUSTE"
     int cantidad;
-    char fecha[11]; // DD/MM/AAAA
-} MovimientoInventario;
+    char fecha[11];   // "DD/MM/AAAA"
+} Movimiento;
 
-// ==========================================
-// 2. PROTOTIPOS DE LAS FUNCIONES
-// ==========================================
+// --- FUNCIONES DEL MÓDULO INVENTARIO ---
+void registrarProducto();
+void editarProducto();
+void eliminarProducto();
+void listarProductos();
 
-// Utilidades (Validaciones)
-float redondearDosDecimales(float numero);
-int validarTipoIVA(const char* iva);
-int esCodigoUnico(NodoProducto* cabecera, const char* codigo);
+// --- FUNCIONES DE MOVIMIENTOS E HISTÓRICO ---
+void registrarMovimiento(int id, const char* tipo, int cant);
+void mostrarHistorico();
 
-// Persistencia (Archivos Binarios)
-void guardarProductosEnArchivo(NodoProducto* cabecera);
-NodoProducto* cargarProductosDesdeArchivo();
-void registrarMovimientoInventario(MovimientoInventario mov);
+// --- MÓDULO UTILIDADES (Validaciones y Redondeos) ---
+int validarEntero(const char* mensaje);
+float validarFloat(const char* mensaje);
+float redondearDosDecimales(float valor);
 
-// Gestión de Inventario (Altas, Bajas, Modificaciones)
-void agregarProducto(NodoProducto** cabecera, Producto nuevoProd);
-int eliminarProducto(NodoProducto** cabecera, const char* codigo);
-int modificarStockProducto(NodoProducto* cabecera, const char* codigo, int nuevoStock);
-
-#endif // INVENTARIO_H
+#endif
