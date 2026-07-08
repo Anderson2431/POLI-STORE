@@ -14,7 +14,7 @@ void registrarCliente() {
     if (arch == NULL) return;
 
     Cliente c;
-    printf("\n=============================\n");
+    printf("\n===============================\n");
     printf("REGISTRAR CLIENTE PARA GARANTIA\n");
     printf("===============================\n");
     printf("Ingrese la cedula: ");

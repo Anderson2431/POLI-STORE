@@ -23,9 +23,9 @@ int main() {
     int salir = 0;
 
     do {
-        printf("\n===================================\n");
-        printf("    SISTEMA POLI TECH STORE (EPN)    \n");
-        printf("====================================\n");
+        printf("\n=============================\n");
+        printf("    SISTEMA POLI TECH STORE    \n");
+        printf("==============================\n");
 
         if (rol == ROL_ADMIN) {
             //MENU COMPLETO PARA ADMINISTRADOR
