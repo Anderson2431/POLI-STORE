@@ -1,0 +1,87 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "inventario.h"
+#include "ventas.h"
+#include "auth.h"
+
+int main() {
+    //asegura que exista el archivo de usuarios con cuentas por defecto
+    inicializarUsuarios();
+
+    char usuarioActual[20];
+    int rol = iniciarSesion(usuarioActual);
+
+    if (rol == 0) {
+        //si no se pudo autenticar, se termina el programa
+        return 0;
+    }
+
+    printf("\n¡Bienvenido, %s!\n", usuarioActual);
+
+    int opcion;
+    int salir = 0;
+
+    do {
+        printf("\n===================================\n");
+        printf("    SISTEMA POLI TECH STORE (EPN)    \n");
+        printf("====================================\n");
+
+        if (rol == ROL_ADMIN) {
+            //MENU COMPLETO PARA ADMINISTRADOR
+            printf("--- MODULO INVENTARIO ---\n");
+            printf("1. Registrar Producto (Cargar Stock)\n");
+            printf("2. Listar Inventario\n");
+            printf("3. Mostrar Historico de Movimientos\n");
+            printf("4. Editar Producto\n");
+            printf("5. Eliminar Producto\n");
+            printf("\n--- MODULO CAJA Y VENTAS ---\n");
+            printf("6. Abrir Caja del Dia\n");
+            printf("7. Registrar Cliente (AppleCare)\n");
+            printf("8. Realizar Venta\n");
+            printf("9. Cerrar Caja del Dia\n");
+            printf("\n10. Salir del Sistema\n");
+
+            opcion = validarEntero("Seleccione una opcion: ");
+
+            switch(opcion) {
+                case 1: registrarProducto(); break;
+                case 2: listarProductos(); break;
+                case 3: mostrarHistorico(); break;
+                case 4: editarProducto(); break;
+                case 5: eliminarProducto(); break;
+                case 6: abrirCaja(); break;
+                case 7: registrarCliente(); break;
+                case 8: realizarVenta(); break;
+                case 9: cerrarCaja(); break;
+                case 10: printf("Saliendo del sistema...\n"); salir = 1; break;
+                default: printf("Opcion no valida. Intente de nuevo.\n");
+            }
+
+        } else if (rol == ROL_CAJA) {
+            //MENU RESTRINGIDO PARA CAJA
+            printf("--- MODULO CAJA Y VENTAS ---\n");
+            printf("1. Abrir Caja del Dia\n");
+            printf("2. Registrar Cliente (AppleCare)\n");
+            printf("3. Realizar Venta\n");
+            printf("4. Cerrar Caja del Dia\n");
+            printf("5. Listar Inventario\n");
+            printf("\n6. Salir del Sistema\n");
+
+            opcion = validarEntero("Seleccione una opcion: ");
+
+            switch(opcion) {
+                case 1: abrirCaja(); break;
+                case 2: registrarCliente(); break;
+                case 3: realizarVenta(); break;
+                case 4: cerrarCaja(); break;
+                case 5: listarProductos(); break;
+                case 6: printf("Saliendo del sistema...\n"); salir = 1; break;
+                default: printf("Opcion no valida. Intente de nuevo.\n");
+            }
+        }
+
+    } while(!salir);
+
+    return 0;
+}
