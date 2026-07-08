@@ -50,7 +50,17 @@ void registrarMovimiento(int id, const char* tipo, int cant) {
     mov.idProducto = id;
     strcpy(mov.tipo, tipo);
     mov.cantidad = cant;
-    strcpy(mov.fecha, "05/07/2026"); // Fecha del sistema
+    
+    // --- OBTENER FECHA ACTUAL DEL SISTEMA ---
+    time_t tiempoActual;
+    struct tm *infoTiempo;
+    
+    time(&tiempoActual);                  // Obtiene el tiempo Epoch actual
+    infoTiempo = localtime(&tiempoActual);  // Lo convierte a la estructura de tiempo local
+    
+    // Formatea de forma segura como DD/MM/AAAA (ej: 08/07/2026)
+    strftime(mov.fecha, sizeof(mov.fecha), "%d/%m/%Y", infoTiempo);
+    // ----------------------------------------
     
     fwrite(&mov, sizeof(Movimiento), 1, arch);
     fclose(arch);

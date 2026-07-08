@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 // Estructura principal para los Productos
 typedef struct Producto {
@@ -21,7 +22,7 @@ typedef struct Movimiento {
     int idProducto;
     char tipo[20];    // "COMPRA" o "AJUSTE"
     int cantidad;
-    char fecha[11];   // "DD/MM/AAAA"
+    char fecha[11];   // "DD/MM/AAAA" (Tiene espacio exacto para 10 caracteres + '\0')
 } Movimiento;
 
 // --- FUNCIONES DEL MÓDULO INVENTARIO ---
