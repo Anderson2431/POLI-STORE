@@ -37,7 +37,7 @@ int main() {
             printf("5. Eliminar Producto\n");
             printf("\n--- MODULO CAJA Y VENTAS ---\n");
             printf("6. Abrir Caja del Dia\n");
-            printf("7. Registrar Cliente (AppleCare)\n");
+            printf("7. Registrar Cliente (Garantia)\n");
             printf("8. Realizar Venta\n");
             printf("9. Cerrar Caja del Dia\n");
             printf("\n10. Salir del Sistema\n");
@@ -62,7 +62,7 @@ int main() {
             //MENU RESTRINGIDO PARA CAJA
             printf("--- MODULO CAJA Y VENTAS ---\n");
             printf("1. Abrir Caja del Dia\n");
-            printf("2. Registrar Cliente (AppleCare)\n");
+            printf("2. Registrar Cliente (Garantia)\n");
             printf("3. Realizar Venta\n");
             printf("4. Cerrar Caja del Dia\n");
             printf("5. Listar Inventario\n");
