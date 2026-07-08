@@ -28,9 +28,9 @@ int iniciarSesion(char* nombreUsuarioLogueado) {
     int intentos = 0;
 
     while (intentos < 3) {
-        printf("\n=================================\n");
-        printf("   INICIO DE SESION - POLI POS   \n");
-        printf("=================================\n");
+        printf("\n======================================\n");
+        printf("   INICIO DE SESION - POLI TECH STORE   \n");
+        printf("======================================\n");
 
         printf("Usuario: ");
         fgets(usuarioIngresado, sizeof(usuarioIngresado), stdin);
