@@ -1,11 +1,63 @@
 #include "ventas.h"
 #include <time.h>
+#include <ctype.h>
 
 //funcion para obtener la fecha actual (DD/MM/AAAA)
 void obtenerFechaActual(char* cadenaFecha) {
     time_t t = time(NULL);
     struct tm *tm_info = localtime(&t);
     strftime(cadenaFecha, 11, "%d/%m/%Y", tm_info);
+}
+
+//limpia lo que sobro en stdin para que no arruine la siguiente lectura
+void limpiarBufferEntrada(const char* buffer) {
+    if (strchr(buffer, '\n') == NULL) {
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
+    }
+}
+
+//valida que la cedula tenga 10 digitos numericos
+int cedulaValida(const char* cedula) {
+    int len = strlen(cedula);
+    if (len != 10) return 0;
+    for (int i = 0; i < len; i++) {
+        if (!isdigit((unsigned char)cedula[i])) return 0;
+    }
+    return 1;
+}
+
+//revisa en ventas.dat si un numero de factura ya fue usado
+int facturaExiste(int numero) {
+    FILE* arch = fopen("ventas.dat", "rb");
+    if (arch == NULL) return 0; //si no existe el archivo, ningun numero esta usado
+
+    Venta v;
+    int existe = 0;
+    while (fread(&v, sizeof(Venta), 1, arch)) {
+        if (v.idVenta == numero) {
+            existe = 1;
+            break;
+        }
+    }
+    fclose(arch);
+    return existe;
+}
+
+//genera un numero de factura aleatorio de 6 digitos que no haya sido usado antes
+int generarNumeroFactura() {
+    static int semillaInicializada = 0;
+    if (!semillaInicializada) {
+        srand((unsigned int)time(NULL));
+        semillaInicializada = 1;
+    }
+
+    int numero;
+    do {
+        numero = rand() % 900000 + 100000; //rango 100000 - 999999
+    } while (facturaExiste(numero));
+
+    return numero;
 }
 
 //GESTION DE CLIENTES
@@ -17,9 +69,17 @@ void registrarCliente() {
     printf("\n===============================\n");
     printf("REGISTRAR CLIENTE PARA GARANTIA\n");
     printf("===============================\n");
-    printf("Ingrese la cedula: ");
-    fgets(c.cedula, sizeof(c.cedula), stdin);
-    c.cedula[strcspn(c.cedula, "\n")] = 0;
+
+    do {
+        printf("Ingrese la cedula (10 digitos): ");
+        fgets(c.cedula, sizeof(c.cedula), stdin);
+        limpiarBufferEntrada(c.cedula);
+        c.cedula[strcspn(c.cedula, "\n")] = 0;
+
+        if (!cedulaValida(c.cedula)) {
+            printf("Error: la cedula no es valida. Debe tener exactamente 10 digitos numericos.\n");
+        }
+    } while (!cedulaValida(c.cedula));
 
     printf("Ingrese el nombre completo: ");
     fgets(c.nombre, sizeof(c.nombre), stdin);
@@ -73,11 +133,21 @@ void realizarVenta() {
     printf("\n=========\n");
     printf("NUEVA VENTA\n");
     printf("============\n");
-    printf("Ingrese cedula del cliente: ");
-    fgets(cedulaBuscar, sizeof(cedulaBuscar), stdin);
-    cedulaBuscar[strcspn(cedulaBuscar, "\n")] = 0;
 
-    if (!buscarCliente(cedulaBuscar)) {
+    do {
+        printf("Ingrese cedula del cliente (10 digitos, o 0000000000 para Consumidor Final): ");
+        fgets(cedulaBuscar, sizeof(cedulaBuscar), stdin);
+        limpiarBufferEntrada(cedulaBuscar);
+        cedulaBuscar[strcspn(cedulaBuscar, "\n")] = 0;
+
+        if (!cedulaValida(cedulaBuscar)) {
+            printf("Error: la cedula no es valida. Debe tener exactamente 10 digitos numericos.\n");
+        }
+    } while (!cedulaValida(cedulaBuscar));
+
+    if (strcmp(cedulaBuscar, "0000000000") == 0) {
+        printf("[Venta registrada a CONSUMIDOR FINAL]\n");
+    } else if (!buscarCliente(cedulaBuscar)) {
         printf("El cliente no esta registrado. Registrelo a continuacion:\n");
         registrarCliente();
     }
@@ -87,7 +157,8 @@ void realizarVenta() {
     if (archVentas == NULL) return;
 
     Venta v;
-    v.idVenta = validarEntero("Ingrese Numero de Factura: "); 
+    v.idVenta = generarNumeroFactura();
+    printf("Numero de Factura generado: %06d\n", v.idVenta);
     obtenerFechaActual(v.fecha);
     
     strcpy(v.cedulaCliente, cedulaBuscar);
@@ -148,7 +219,7 @@ void realizarVenta() {
         }
         fclose(archProd); //cerramos el archivo del inventario
 
-        printf("¿Desea agregar otro producto Apple? (s/n): ");
+        printf("¿Desea agregar otro producto Apple? (s = si / n = no): ");
         char buffer[10];
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &continuar);

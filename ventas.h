@@ -40,6 +40,10 @@ typedef struct {
 //funciones
 void registrarCliente();
 int buscarCliente(const char* cedula); //devuelve 1 si existe, 0 si no existe
+int cedulaValida(const char* cedula); //devuelve 1 si tiene exactamente 10 digitos numericos, 0 si no
+void limpiarBufferEntrada(const char* buffer); //limpia sobrante del stdin si fgets no llego al '\n'
+int facturaExiste(int numero); //devuelve 1 si el numero de factura ya fue usado, 0 si no
+int generarNumeroFactura(); //genera un numero de factura aleatorio y unico de 6 digitos
 void realizarVenta();
 void abrirCaja();
 void cerrarCaja();
