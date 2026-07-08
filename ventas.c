@@ -14,9 +14,9 @@ void registrarCliente() {
     if (arch == NULL) return;
 
     Cliente c;
-    printf("\n==============================\n");
-    printf("REGISTRAR CLIENTE PARA APPLECARE\n");
-    printf("================================\n");
+    printf("\n=============================\n");
+    printf("REGISTRAR CLIENTE PARA GARANTIA\n");
+    printf("===============================\n");
     printf("Ingrese la cedula: ");
     fgets(c.cedula, sizeof(c.cedula), stdin);
     c.cedula[strcspn(c.cedula, "\n")] = 0;
@@ -161,9 +161,9 @@ void realizarVenta() {
     //actualizar efectivo de la caja
     actualizarCaja(v.totalPagar);
 
-    printf("\n=========================================\n");
+    printf("\n==========================================\n");
     printf("   FACTURA EMITIDA (%s) - TOTAL: $%.2f\n", v.fecha, v.totalPagar);
-    printf("=========================================\n");
+    printf("===========================================\n");
 }
 
 //MODULO DE CAJA
