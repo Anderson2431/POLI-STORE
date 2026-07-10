@@ -1,14 +1,18 @@
 #include "reportes.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-// 1. IMPLEMENTACIÓN DEL ALGORITMO
+// =======================================================================
+// 1. MOTORES DE ORDENAMIENTO
+// =======================================================================
+
+// Ordenamiento por Burbuja (Ascendente por Stock)
 void ordenamientoBurbujaProductos(Producto* arr, int n) {
     int i, j;
     Producto temp;
     for (i = 0; i < n - 1; i++) {
         for (j = 0; j < n - i - 1; j++) {
-            // Ordenamos de menor a mayor cantidad de stock
             if (arr[j].stock > arr[j + 1].stock) {
                 temp = arr[j];
                 arr[j] = arr[j + 1];
@@ -18,63 +22,216 @@ void ordenamientoBurbujaProductos(Producto* arr, int n) {
     }
 }
 
-// 2. REPORTE AVANZADO: STOCK BAJO EL MÍNIMO (Menos de 5 unidades)
+// Ordenamiento Quicksort (Descendente por Unidades Vendidas)
+void quicksortProductosVendidos(ProductoVendido* arr, int bajo, int alto) {
+    if (bajo < alto) {
+        int pivote = arr[alto].cantidadVendida;
+        int i = (bajo - 1);
+
+        for (int j = bajo; j < alto; j++) {
+            if (arr[j].cantidadVendida > pivote) {
+                i++;
+                ProductoVendido temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        ProductoVendido temp = arr[i + 1];
+        arr[i + 1] = arr[alto];
+        arr[alto] = temp;
+
+        int indiceParticion = i + 1;
+
+        quicksortProductosVendidos(arr, bajo, indiceParticion - 1);
+        quicksortProductosVendidos(arr, indiceParticion + 1, alto);
+    }
+}
+
+// =======================================================================
+// 2. MOTORES DE BÚSQUEDA
+// =======================================================================
+
+// Búsqueda Binaria sobre un arreglo ordenado en memoria
+int busquedaBinariaProductos(Producto* arr, int n, int idBuscar) {
+    int izquierda = 0;
+    int derecha = n - 1;
+    
+    while (izquierda <= derecha) {
+        int medio = izquierda + (derecha - izquierda) / 2;
+        
+        if (arr[medio].id == idBuscar) return medio; // Encontrado, devuelve el índice
+        if (arr[medio].id < idBuscar) izquierda = medio + 1;
+        else derecha = medio - 1;
+    }
+    return -1; // No encontrado
+}
+
+// =======================================================================
+// 3. COMPONENTE RECURSIVO OBLIGATORIO
+// =======================================================================
+int contarProductosBajoMinimoRecursivo(Producto* arr, int n) {
+    if (n <= 0) return 0; // Caso base
+    int cuentaActual = (arr[n - 1].stock <= 5) ? 1 : 0;
+    return cuentaActual + contarProductosBajoMinimoRecursivo(arr, n - 1); // Llamada recursiva
+}
+
+// =======================================================================
+// 4. IMPLEMENTACIÓN DE LOS REPORTES AVANZADOS
+// =======================================================================
+
+// Reporte 1: Stock Bajo el Mínimo (Usa Burbuja y Conteo Recursivo)
 void reporteStockBajoMinimo() {
     FILE* arch = fopen("productos.dat", "rb");
     if (arch == NULL) {
-        printf("\n[Info] No hay productos registrados en el inventario de POLITECH.\n");
+        printf("\n[Info] No hay productos registrados en el inventario.\n");
         return;
     }
 
-    // Calcular el número total de productos en el archivo binario
     fseek(arch, 0, SEEK_END);
-    long tamanoArchivo = ftell(arch);
-    int totalProductos = tamanoArchivo / sizeof(Producto);
+    int totalProductos = ftell(arch) / sizeof(Producto);
     fseek(arch, 0, SEEK_SET);
 
     if (totalProductos == 0) {
-        printf("\nEl inventario de la tienda está vacío.\n");
+        printf("\nEl inventario está vacío.\n");
         fclose(arch);
         return;
     }
 
-    // Aplicar Memoria Dinámica para volcar el archivo binario a un array
     Producto* copiaProductos = (Producto*)malloc(totalProductos * sizeof(Producto));
-    if (copiaProductos == NULL) {
-        printf("\n[Error] No se pudo asignar memoria dinámica.\n");
-        fclose(arch);
-        return;
-    }
-
-    // Leer los datos del archivo binario al arreglo en memoria
     fread(copiaProductos, sizeof(Producto), totalProductos, arch);
     fclose(arch);
 
-    // Llamar a tu motor de ordenamiento Burbuja
+    // Ordenamos primero para la presentación visual
     ordenamientoBurbujaProductos(copiaProductos, totalProductos);
 
-    // Desplegar reporte en pantalla
+    // Invocamos la recursividad exigida por la rúbrica
+    int criticos = contarProductosBajoMinimoRecursivo(copiaProductos, totalProductos);
+
     printf("\n=======================================================================\n");
     printf("             REPORTE AVANZADO: PRODUCTOS CON STOCK CRÍTICO          \n");
     printf("=======================================================================\n");
+    printf(" Alerta: Se detectaron %d producto(s) en nivel critico (<= 5 unidades).\n", criticos);
+    printf("-----------------------------------------------------------------------\n");
     printf("ID   | Nombre              | Stock Actual | IVA    | P. Final \n");
     printf("-----------------------------------------------------------------------\n");
     
-    int contados = 0;
     for (int i = 0; i < totalProductos; i++) {
-        // Alerta si el stock es menor o igual a 5 unidades
         if (copiaProductos[i].stock <= 5) {
             printf("%-4d | %-19s | %-12d | %-6s | $%-6.2f\n", 
                    copiaProductos[i].id, copiaProductos[i].nombre, copiaProductos[i].stock, copiaProductos[i].tipoIVA, copiaProductos[i].precioFinal);
-            contados++;
         }
-    }
-    
-    if (contados == 0) {
-        printf(" ¡Felicidades! Todos tus productos tecnológicos en POLITECH tienen stock óptimo.\n");
     }
     printf("=======================================================================\n");
 
-    // LIBERACIÓN OBLIGATORIA DE MEMORIA (Para evitar la pérdida de puntos en la defensa)
     free(copiaProductos);
+}
+
+// Reporte 2: Productos Más Vendidos (Usa Quicksort)
+void reporteProductosMasVendidos() {
+    FILE* archProd = fopen("productos.dat", "rb");
+    if (archProd == NULL) {
+        printf("\n[Info] No hay productos en el catálogo.\n");
+        return;
+    }
+
+    fseek(archProd, 0, SEEK_END);
+    int totalProductos = ftell(archProd) / sizeof(Producto);
+    fseek(archProd, 0, SEEK_SET);
+
+    if (totalProductos == 0) {
+        printf("\nInventario base vacío.\n");
+        fclose(archProd);
+        return;
+    }
+
+    ProductoVendido* listaVentas = (ProductoVendido*)malloc(totalProductos * sizeof(ProductoVendido));
+    Producto p;
+    int i = 0;
+    while (fread(&p, sizeof(Producto), 1, archProd)) {
+        listaVentas[i].idProducto = p.id;
+        strcpy(listaVentas[i].nombre, p.nombre);
+        listaVentas[i].cantidadVendida = 0;
+        i++;
+    }
+    fclose(archProd);
+
+    FILE* archVentas = fopen("ventas.dat", "rb");
+    if (archVentas == NULL) {
+        printf("\n[Info] No se registran facturas de venta todavía.\n");
+        free(listaVentas);
+        return;
+    }
+
+    Venta v;
+    while (fread(&v, sizeof(Venta), 1, archVentas)) {
+        for (int d = 0; d < v.cantidadDetalles; d++) {
+            for (int k = 0; k < totalProductos; k++) {
+                if (listaVentas[k].idProducto == v.detalles[d].idProducto) {
+                    listaVentas[k].cantidadVendida += v.detalles[d].cantidad;
+                    break;
+                }
+            }
+        }
+    }
+    fclose(archVentas);
+
+    quicksortProductosVendidos(listaVentas, 0, totalProductos - 1);
+
+    printf("\n=======================================================================\n");
+    printf("             REPORTE AVANZADO: TOP DISPOSITIVOS MÁS VENDIDOS        \n");
+    printf("=======================================================================\n");
+    printf("Puesto | ID   | Nombre del Dispositivo    | Unidades Vendidas \n");
+    printf("-----------------------------------------------------------------------\n");
+    for (int k = 0; k < totalProductos; k++) {
+        if (listaVentas[k].cantidadVendida > 0) {
+            printf("%-6d | %-4d | %-25s | %-17d\n", 
+                   k + 1, listaVentas[k].idProducto, listaVentas[k].nombre, listaVentas[k].cantidadVendida);
+        }
+    }
+    printf("=======================================================================\n");
+
+    free(listaVentas);
+}
+
+// Reporte 3: Ventas por Rango de Fechas (Usa Búsqueda Secuencial en archivo)
+void reporteVentasPorFecha() {
+    char fechaBuscar[11];
+    printf("\nIngrese la fecha a consultar (DD/MM/AAAA): ");
+    fgets(fechaBuscar, sizeof(fechaBuscar), stdin);
+    fechaBuscar[strcspn(fechaBuscar, "\n")] = 0;
+
+    FILE* arch = fopen("ventas.dat", "rb");
+    if (arch == NULL) {
+        printf("\n[Info] No hay transacciones registradas.\n");
+        return;
+    }
+
+    Venta v;
+    int encontradas = 0;
+    float recaudacionDia = 0.0;
+
+    printf("\n=======================================================================\n");
+    printf("             REPORTE DE FACTURACIÓN PARA LA FECHA: %s          \n", fechaBuscar);
+    printf("=======================================================================\n");
+    printf("Num Factura | Cédula Cliente | Productos Adquiridos | Total Pagado \n");
+    printf("-----------------------------------------------------------------------\n");
+
+    // Implementación de Búsqueda Secuencial pura sobre archivo binario
+    while (fread(&v, sizeof(Venta), 1, arch)) {
+        if (strcmp(v.fecha, fechaBuscar) == 0) {
+            printf("%-11d | %-14s | %-20d | $%-6.2f\n", 
+                   v.idVenta, v.cedulaCliente, v.cantidadDetalles, v.totalPagar);
+            recaudacionDia += v.totalPagar;
+            encontradas++;
+        }
+    }
+    fclose(arch);
+
+    if (encontradas == 0) {
+        printf(" No se encontraron transacciones comerciales en esa fecha.\n");
+    } else {
+        printf("-----------------------------------------------------------------------\n");
+        printf(" TOTAL RECAUDADO EN EL DÍA:                               $%.2f\n", recaudacionDia);
+    }
+    printf("=======================================================================\n");
 }
