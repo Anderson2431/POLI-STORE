@@ -14,9 +14,16 @@ typedef struct {
 // --- FUNCIONES REQUERIDAS DE REPORTE ---
 void reporteStockBajoMinimo();
 void reporteProductosMasVendidos();
+void reporteVentasPorFecha(); // Reporte con búsqueda secuencial
 
-// Algoritmos de ordenamiento obligatorios por la rúbrica
+// --- ALGORITMOS DE ORDENAMIENTO ---
 void ordenamientoBurbujaProductos(Producto* arr, int n);
 void quicksortProductosVendidos(ProductoVendido* arr, int bajo, int alto);
+
+// --- ALGORITMOS DE BÚSQUEDA ---
+int busquedaBinariaProductos(Producto* arr, int n, int idBuscar);
+
+// --- COMPONENTE RECURSIVO ---
+int contarProductosBajoMinimoRecursivo(Producto* arr, int n);
 
 #endif
