@@ -5,10 +5,36 @@
 #include "inventario.h"
 #include "ventas.h"
 #include "auth.h"
+#include "reportes.h"
 
 #ifdef _WIN32
 #include <windows.h>
 #endif
+
+void menuReportes() {
+    int opc;
+    int regresar = 0;
+    
+    do {
+        printf("\n======================================\n");
+        printf("    POLITECH STORE - MODULO REPORTES   \n");
+        printf("======================================\n");
+        printf("1. Reporte: Productos con Stock Critico (Burbuja)\n");
+        printf("2. Reporte: Top Dispositivos Mas Vendidos (Quicksort)\n");
+        printf("3. Reporte: Facturacion por Fecha (Busqueda Secuencial)\n");
+        printf("4. Regresar al Menu Principal\n");
+        
+        opc = validarEntero("Seleccione una opcion de reporte: ");
+        
+        switch(opc) {
+            case 1: reporteStockBajoMinimo(); break;
+            case 2: reporteProductosMasVendidos(); break;
+            case 3: reporteVentasPorFecha(); break;
+            case 4: regresar = 1; break;
+            default: printf("Opcion no valida.\n");
+        }
+    } while(!regresar);
+}
 
 int main() {
     #ifdef _WIN32
@@ -50,7 +76,8 @@ int main() {
             printf("7. Registrar Cliente (Garantia)\n");
             printf("8. Realizar Venta\n");
             printf("9. Cerrar Caja del Dia\n");
-            printf("\n10. Salir del Sistema\n");
+            printf("10. Modulo de Reportes Avanzados\n");
+            printf("11. Salir del Sistema\n");
 
             opcion = validarEntero("Seleccione una opcion: ");
 
@@ -64,7 +91,8 @@ int main() {
                 case 7: registrarCliente(); break;
                 case 8: realizarVenta(); break;
                 case 9: cerrarCaja(); break;
-                case 10: printf("Saliendo del sistema...\n"); salir = 1; break;
+                case 10: menuReportes(); break;
+                case 11: printf("Saliendo del sistema...\n"); salir = 1; break;
                 default: printf("Opcion no valida. Intente de nuevo.\n");
             }
 
