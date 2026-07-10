@@ -235,3 +235,36 @@ void reporteVentasPorFecha() {
     }
     printf("=======================================================================\n");
 }
+
+void exportarInventarioExcel() {
+    FILE* archBin = fopen("productos.dat", "rb");
+    if (archBin == NULL) {
+        printf("\n[Error] No hay datos en el inventario para exportar.\n");
+        return;
+    }
+
+    FILE* archCsv = fopen("inventario_politech.csv", "w");
+    if (archCsv == NULL) {
+        printf("\n[Error] No se pudo crear el archivo para Excel.\n");
+        fclose(archBin);
+        return;
+    }
+
+    fprintf(archCsv, "ID;Nombre de Producto;Stock;Precio Base;IVA;Precio Final\n");
+
+    Producto p;
+    int contador = 0;
+    while (fread(&p, sizeof(Producto), 1, archBin)) {
+        fprintf(archCsv, "%d;%s;%d;%.2f;%s;%.2f\n", 
+                p.id, p.nombre, p.stock, p.precioBase, p.tipoIVA, p.precioFinal);
+        contador++;
+    }
+
+    fclose(archBin);
+    fclose(archCsv);
+
+    printf("\n=======================================================================\n");
+    printf(" ¡EXITO! Se exportaron %d productos a 'inventario_politech.csv'.\n", contador);
+    printf(" Nota: Ya puedes abrir este archivo directamente con Microsoft Excel.\n");
+    printf("=======================================================================\n");
+}

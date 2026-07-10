@@ -15,6 +15,7 @@ typedef struct {
 void reporteStockBajoMinimo();
 void reporteProductosMasVendidos();
 void reporteVentasPorFecha(); // Reporte con búsqueda secuencial
+void exportarInventarioExcel();
 
 // --- ALGORITMOS DE ORDENAMIENTO ---
 void ordenamientoBurbujaProductos(Producto* arr, int n);
