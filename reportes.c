@@ -269,11 +269,11 @@ void exportarInventarioExcel() {
     printf("=======================================================================\n");
 }
 
-// Reporte: Listar clientes unicos que han realizado compras
+// Reporte: Listar clientes registrados desde el archivo nativo de garantias
 void listarClientesRegistrados() {
-    FILE* arch = fopen("ventas.dat", "rb");
+    FILE* arch = fopen("clientes.dat", "rb");
     if (arch == NULL) {
-        printf("\n[Aviso] No hay un historial de ventas registrado para extraer clientes.\n");
+        printf("\n[Aviso] No hay clientes registrados en el sistema de garantias aun.\n");
         return;
     }
 
@@ -283,26 +283,19 @@ void listarClientesRegistrados() {
     printf("%-5s | %-15s\n", "Num", "Cedula / RUC del Cliente");
     printf("--------------------------------------------------\n");
 
-    Venta v; 
-    char cedulasVistas[100][20]; // Matriz para evitar duplicados en la lista
+    // Estructura espejo basada en los campos de la opcion 7 (Cedula, Nombre, Correo)
+    typedef struct {
+        char cedulaCliente[20];
+        char nombreCliente[50];
+        char correoCliente[50];
+    } ClienteAux;
+
+    ClienteAux c;
     int totalClientes = 0;
 
-    // Leer el archivo binario original
-    while (fread(&v, sizeof(Venta), 1, arch)) {
-        int yaExiste = 0;
-        
-        for (int i = 0; i < totalClientes; i++) {
-            if (strcmp(cedulasVistas[i], v.cedulaCliente) == 0) {
-                yaExiste = 1;
-                break;
-            }
-        }
-        
-        if (!yaExiste && totalClientes < 100) {
-            strcpy(cedulasVistas[totalClientes], v.cedulaCliente);
-            totalClientes++;
-            printf("%-5d | %-15s\n", totalClientes, v.cedulaCliente);
-        }
+    while (fread(&c, sizeof(c), 1, arch)) {
+        totalClientes++;
+        printf("%-5d | %-15s\n", totalClientes, c.cedulaCliente);
     }
 
     fclose(arch);
