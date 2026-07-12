@@ -268,3 +268,55 @@ void exportarInventarioExcel() {
     printf(" Nota: Ya puedes abrir este archivo directamente con Microsoft Excel.\n");
     printf("=======================================================================\n");
 }
+
+// Reporte: Listar clientes unicos que han realizado compras
+void listarClientesRegistrados() {
+    FILE* arch = fopen("ventas.dat", "rb");
+    if (arch == NULL) {
+        printf("\n[Aviso] No hay un historial de ventas registrado para extraer clientes.\n");
+        return;
+    }
+
+    printf("\n==================================================\n");
+    printf("        CLIENTES CON COMPRAS REGISTRADAS          \n");
+    printf("==================================================\n");
+    printf("%-5s | %-15s\n", "Num", "Cedula / RUC del Cliente");
+    printf("--------------------------------------------------\n");
+
+    // Estructura auxiliar para leer las ventas secuencialmente
+    typedef struct {
+        int idVenta;
+        char fecha[20];
+        char cedulaCliente[20];
+        float totalPagar;
+    } VentaAux; 
+
+    VentaAux v;
+    char cedulasVistas[100][20]; // Matriz para evitar duplicados en la lista
+    int totalClientes = 0;
+
+    // Leer el archivo binario
+    while (fread(&v, sizeof(v), 1, arch)) {
+        int yaExiste = 0;
+        // Verificar si la cedula ya fue listada antes
+        for (int i = 0; i < totalClientes; i++) {
+            if (strcmp(cedulasVistas[i], v.cedulaCliente) == 0) {
+                yaExiste = 1;
+                break;
+            }
+        }
+        // Si no se ha repetido, se guarda y se muestra en la tabla
+        if (!yaExiste && totalClientes < 100) {
+            strcpy(cedulasVistas[totalClientes], v.cedulaCliente);
+            totalClientes++;
+            printf("%-5d | %-15s\n", totalClientes, v.cedulaCliente);
+        }
+    }
+
+    fclose(arch);
+
+    if (totalClientes == 0) {
+        printf(" No se encontraron clientes registrados en el sistema.\n");
+    }
+    printf("==================================================\n");
+}

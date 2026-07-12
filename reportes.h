@@ -27,4 +27,6 @@ int busquedaBinariaProductos(Producto* arr, int n, int idBuscar);
 // --- COMPONENTE RECURSIVO ---
 int contarProductosBajoMinimoRecursivo(Producto* arr, int n);
 
+void listarClientesRegistrados();
+
 #endif
