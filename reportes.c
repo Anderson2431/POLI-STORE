@@ -286,8 +286,13 @@ void listarClientesRegistrados() {
     // Estructura auxiliar para leer las ventas secuencialmente
     typedef struct {
         int idVenta;
-        char fecha[20];
         char cedulaCliente[20];
+        char nombreCliente[50];
+        char fecha[20];
+        int idProducto;
+        int cantidad;
+        float subtotal;
+        float iva;
         float totalPagar;
     } VentaAux; 
 
