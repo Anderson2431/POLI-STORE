@@ -23,7 +23,8 @@ void menuReportes() {
         printf("2. Reporte: Top Dispositivos Mas Vendidos (Quicksort)\n");
         printf("3. Reporte: Facturacion por Fecha (Busqueda Secuencial)\n");
         printf("4. Exportar Inventario Actual a EXCEL (.csv)\n");
-        printf("5. Regresar al Menu Principal\n");
+        printf("5. Listar Clientes Registrados de la Tienda\n");
+        printf("6. Regresar al Menu Principal\n");
         
         opc = validarEntero("Seleccione una opcion de reporte: ");
         
@@ -32,7 +33,8 @@ void menuReportes() {
             case 2: reporteProductosMasVendidos(); break;
             case 3: reporteVentasPorFecha(); break;
             case 4: exportarInventarioExcel(); break;
-            case 5: regresar = 1; break;
+            case 5: listarClientesRegistrados(); break;
+            case 6: regresar = 1; break;
             default: printf("Opcion no valida.\n");
         }
     } while(!regresar);
