@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ventas.h"
 
 // =======================================================================
 // 1. MOTORES DE ORDENAMIENTO
@@ -269,7 +270,7 @@ void exportarInventarioExcel() {
     printf("=======================================================================\n");
 }
 
-// Reporte: Listar clientes registrados desde el archivo de garantias usando el struct nativo
+// Reporte: Listar clientes registrados de forma dinámica usando el struct nativo del proyecto
 void listarClientesRegistrados() {
     FILE* arch = fopen("clientes.dat", "rb");
     if (arch == NULL) {
@@ -277,40 +278,43 @@ void listarClientesRegistrados() {
         return;
     }
 
-    printf("\n==================================================\n");
-    printf("        CLIENTES CON COMPRAS REGISTRADAS          \n");
-    printf("==================================================\n");
-    printf("%-5s | %-15s\n", "Num", "Cedula / RUC del Cliente");
-    printf("--------------------------------------------------\n");
+    printf("\n=========================================================================================\n");
+    printf("                               CLIENTES REGISTRADOS (GARANTIAS)                         \n");
+    printf("=========================================================================================\n");
+    printf("%-5s | %-12s | %-25s | %-30s\n", "Num", "Cedula / RUC", "Nombre Completo", "Correo Electronico");
+    printf("-----------------------------------------------------------------------------------------\n");
 
-    Venta v;
-    char cedulasVistas[100][11]; 
+    Cliente c; // Estructura oficial del proyecto
+    char cedulasVistas[100][20];
     int totalClientes = 0;
 
-    // Leer el archivo de clientes secuencialmente usando el tamaño exacto de Venta
-    while (fread(&v, sizeof(Venta), 1, arch)) {
+    // Lee bloques exactos con el tamaño nativo de Cliente
+    while (fread(&c, sizeof(Cliente), 1, arch)) {
+        // Evitar registros vacíos
+        if (strlen(c.cedula) < 9) continue;
+
         int yaExiste = 0;
-        
-        // Verificar si la cedula ya la listamos para evitar duplicados
+        // Filtrar duplicados
         for (int i = 0; i < totalClientes; i++) {
-            if (strcmp(cedulasVistas[i], v.cedulaCliente) == 0) {
+            if (strcmp(cedulasVistas[i], c.cedula) == 0) {
                 yaExiste = 1;
                 break;
             }
         }
         
-        // Si no se ha repetido, se guarda y se muestra en la tabla
         if (!yaExiste && totalClientes < 100) {
-            strcpy(cedulasVistas[totalClientes], v.cedulaCliente);
+            strcpy(cedulasVistas[totalClientes], c.cedula);
             totalClientes++;
-            printf("%-5d | %-15s\n", totalClientes, v.cedulaCliente);
+            
+            // Renderizado dinámico en tiempo real extraído del archivo binario
+            printf("%-5d | %-12s | %-25s | %-30s\n", totalClientes, c.cedula, c.nombre, c.correo);
         }
     }
 
     fclose(arch);
 
     if (totalClientes == 0) {
-        printf(" No se encontraron clientes registrados en el sistema.\n");
+        printf(" No se encontraron clientes validos registrados en el sistema.\n");
     }
-    printf("==================================================\n");
+    printf("=========================================================================================\n");
 }
