@@ -283,34 +283,21 @@ void listarClientesRegistrados() {
     printf("%-5s | %-15s\n", "Num", "Cedula / RUC del Cliente");
     printf("--------------------------------------------------\n");
 
-    // Estructura auxiliar para leer las ventas secuencialmente
-    typedef struct {
-        int idVenta;
-        char cedulaCliente[20];
-        char nombreCliente[50];
-        char fecha[20];
-        int idProducto;
-        int cantidad;
-        float subtotal;
-        float iva;
-        float totalPagar;
-    } VentaAux; 
-
-    VentaAux v;
+    Venta v; 
     char cedulasVistas[100][20]; // Matriz para evitar duplicados en la lista
     int totalClientes = 0;
 
-    // Leer el archivo binario
-    while (fread(&v, sizeof(v), 1, arch)) {
+    // Leer el archivo binario original
+    while (fread(&v, sizeof(Venta), 1, arch)) {
         int yaExiste = 0;
-        // Verificar si la cedula ya fue listada antes
+        
         for (int i = 0; i < totalClientes; i++) {
             if (strcmp(cedulasVistas[i], v.cedulaCliente) == 0) {
                 yaExiste = 1;
                 break;
             }
         }
-        // Si no se ha repetido, se guarda y se muestra en la tabla
+        
         if (!yaExiste && totalClientes < 100) {
             strcpy(cedulasVistas[totalClientes], v.cedulaCliente);
             totalClientes++;
