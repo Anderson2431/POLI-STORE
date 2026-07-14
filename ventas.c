@@ -331,11 +331,56 @@ void realizarVenta() {
     //actualizar efectivo de la caja
     actualizarCaja(v.totalPagar);
 
+    // --- BUSCAR DATOS COMPLETOS DEL CLIENTE PARA LA INTERFAZ ---
+    char nombreCliente[50] = "Consumidor Final";
+    char correoCliente[50] = "N/A";
+
+    if (strcmp(v.cedulaCliente, "0000000000") != 0) {
+        FILE* archCl = fopen("clientes.dat", "rb");
+        if (archCl != NULL) {
+            Cliente temporal;
+            while (fread(&temporal, sizeof(Cliente), 1, archCl)) {
+                if (strcmp(temporal.cedula, v.cedulaCliente) == 0) {
+                    strcpy(nombreCliente, temporal.nombre);
+                    strcpy(correoCliente, temporal.correo);
+                    break;
+                }
+            }
+            fclose(archCl);
+        }
+    }
+
     printf("\n==========================================\n");
     printf("   FACTURA EMITIDA (%s) - TOTAL: $%.2f\n", v.fecha, v.totalPagar);
     printf("===========================================\n");
 
     // --- GENERACIÓN DE FACTURA EN ARCHIVO DE TEXTO .TXT ---
+    printf("\n====================================================\n");
+    printf("                 POLITECH STORE                     \n");
+    printf("====================================================\n");
+    printf("Factura Num:  %06d\n", v.idVenta);
+    printf("Fecha:        %s\n", v.fecha);
+    printf("----------------------------------------------------\n");
+    printf("DATOS DEL CLIENTE:\n");
+    printf("Cedula/RUC:   %-15s\n", v.cedulaCliente);
+    printf("Nombre:       %-35s\n", nombreCliente);
+    printf("Correo:       %-35s\n", correoCliente);
+    printf("----------------------------------------------------\n");
+    printf("ID   | Cant | Precio Unit | Subtotal\n");
+    printf("----------------------------------------------------\n");
+    for (int d = 0; d < v.cantidadDetalles; d++) {
+        printf("%-4d | %-4d | $%-10.2f | $%-8.2f\n", 
+               v.detalles[d].idProducto, 
+               v.detalles[d].cantidad, 
+               v.detalles[d].precioUnitario, 
+               v.detalles[d].subtotal);
+    }
+    printf("----------------------------------------------------\n");
+    printf("TOTAL A PAGAR:                             $%.2f\n", v.totalPagar);
+    printf("====================================================\n");
+    printf("   Gracias por su compra en POLITECH (J-Tech Audio) \n");
+
+    // --- 2. GENERACIÓN DE FACTURA EN ARCHIVO DE TEXTO .TXT ---
     char nombreArchivoTxt[40];
     sprintf(nombreArchivoTxt, "factura_%06d.txt", v.idVenta);
     FILE* fTxt = fopen(nombreArchivoTxt, "w");
@@ -346,7 +391,11 @@ void realizarVenta() {
         fprintf(fTxt, "====================================================\n");
         fprintf(fTxt, "Factura Num:  %06d\n", v.idVenta);
         fprintf(fTxt, "Fecha:        %s\n", v.fecha);
-        fprintf(fTxt, "Cliente:      %s\n", v.cedulaCliente);
+        fprintf(fTxt, "----------------------------------------------------\n");
+        fprintf(fTxt, "DATOS DEL CLIENTE:\n");
+        fprintf(fTxt, "Cedula/RUC:   %-15s\n", v.cedulaCliente);
+        fprintf(fTxt, "Nombre:       %-35s\n", nombreCliente);
+        fprintf(fTxt, "Correo:       %-35s\n", correoCliente);
         fprintf(fTxt, "----------------------------------------------------\n");
         fprintf(fTxt, "ID   | Cant | Precio Unit | Subtotal\n");
         fprintf(fTxt, "----------------------------------------------------\n");
@@ -363,7 +412,7 @@ void realizarVenta() {
         fprintf(fTxt, "====================================================\n");
         fprintf(fTxt, "   Gracias por su compra en POLITECH (J-Tech Audio) \n");
         fclose(fTxt);
-        printf("[Evidencia] ¡Archivo de texto '%s' generado!\n", nombreArchivoTxt);
+        printf("\n[Evidencia] ¡Archivo de texto '%s' generado!\n", nombreArchivoTxt);
     }
 } 
 
