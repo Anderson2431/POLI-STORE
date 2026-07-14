@@ -49,8 +49,11 @@ int main() {
     //asegura que exista el archivo de usuarios con cuentas por defecto
     inicializarUsuarios();
 
+    //menu previo: se elige con que tipo de usuario se va a ingresar
+    int tipoUsuarioElegido = seleccionarTipoUsuario();
+
     char usuarioActual[20];
-    int rol = iniciarSesion(usuarioActual);
+    int rol = iniciarSesion(usuarioActual, tipoUsuarioElegido);
 
     if (rol == 0) {
         //si no se pudo autenticar, se termina el programa
@@ -89,7 +92,7 @@ int main() {
                 case 1: registrarProducto(); break;
                 case 2: listarProductos(); break;
                 case 3: mostrarHistorico(); break;
-                case 4: editarProducto(); break;
+                case 4: menuEditarProducto(); break;
                 case 5: eliminarProducto(); break;
                 case 6: abrirCaja(); break;
                 case 7: registrarCliente(); break;
@@ -119,6 +122,26 @@ int main() {
                 case 4: cerrarCaja(); break;
                 case 5: listarProductos(); break;
                 case 6: printf("Saliendo del sistema...\n"); salir = 1; break;
+                default: printf("Opcion no valida. Intente de nuevo.\n");
+            }
+
+        } else if (rol == ROL_SUPERVISOR) {
+            //MENU RESTRINGIDO PARA SUPERVISOR
+            printf("--- MODULO SUPERVISOR ---\n");
+            printf("1. Registrar Producto (Cargar Stock)\n");
+            printf("2. Listar Inventario\n");
+            printf("3. Mostrar Historico de Movimientos\n");
+            printf("4. Modulo de Reportes Avanzados\n");
+            printf("5. Salir del Sistema\n");
+
+            opcion = validarEntero("Seleccione una opcion: ");
+
+            switch(opcion) {
+                case 1: registrarProducto(); break;
+                case 2: listarProductos(); break;
+                case 3: mostrarHistorico(); break;
+                case 4: menuReportes(); break;
+                case 5: printf("Saliendo del sistema...\n"); salir = 1; break;
                 default: printf("Opcion no valida. Intente de nuevo.\n");
             }
         }

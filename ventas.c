@@ -111,6 +111,88 @@ int buscarCliente(const char* cedula) {
     return encontrado;
 }
 
+// =======================================================================
+// BUSQUEDA DE PRODUCTOS POR ID O POR NOMBRE (PARA REALIZAR VENTA)
+// =======================================================================
+
+// convierte una cadena a minusculas (copia en destino)
+void aMinusculas(char* destino, const char* origen) {
+    int i = 0;
+    while (origen[i] != '\0') {
+        destino[i] = tolower((unsigned char)origen[i]);
+        i++;
+    }
+    destino[i] = '\0';
+}
+
+// revisa si una cadena esta compuesta unicamente por digitos (para saber si es un ID)
+int esCadenaNumerica(const char* texto) {
+    if (strlen(texto) == 0) return 0;
+    for (int i = 0; texto[i] != '\0'; i++) {
+        if (!isdigit((unsigned char)texto[i])) return 0;
+    }
+    return 1;
+}
+
+// Busca un producto por ID exacto o por coincidencia parcial de nombre (sin distinguir mayusculas).
+// Si hay una sola coincidencia por nombre, la selecciona automaticamente.
+// Si hay varias, las muestra en una tabla y deja elegir el ID deseado.
+// Devuelve el ID del producto encontrado/elegido, o -1 si no se encontro ninguno.
+int buscarProductoParaVenta(const char* entrada) {
+    if (esCadenaNumerica(entrada)) {
+        return atoi(entrada); // se asume que es un ID; la busqueda exacta se hace despues en el inventario
+    }
+
+    FILE* arch = fopen("productos.dat", "rb");
+    if (arch == NULL) return -1;
+
+    char textoBuscado[50];
+    aMinusculas(textoBuscado, entrada);
+
+    Producto p;
+    Producto coincidencias[50];
+    int totalCoincidencias = 0;
+
+    while (fread(&p, sizeof(Producto), 1, arch) && totalCoincidencias < 50) {
+        char nombreMinus[50];
+        aMinusculas(nombreMinus, p.nombre);
+
+        if (strstr(nombreMinus, textoBuscado) != NULL) {
+            coincidencias[totalCoincidencias] = p;
+            totalCoincidencias++;
+        }
+    }
+    fclose(arch);
+
+    if (totalCoincidencias == 0) {
+        printf("No se encontro ningun producto cuyo nombre contenga \"%s\".\n", entrada);
+        return -1;
+    }
+
+    if (totalCoincidencias == 1) {
+        printf("[Coincidencia unica encontrada] %s\n", coincidencias[0].nombre);
+        return coincidencias[0].id;
+    }
+
+    // varias coincidencias: se muestran para que el usuario elija por ID
+    printf("\nSe encontraron %d productos que contienen \"%s\":\n", totalCoincidencias, entrada);
+    printf("ID   | Nombre              | Stock | P. Final\n");
+    printf("-----------------------------------------------\n");
+    for (int i = 0; i < totalCoincidencias; i++) {
+        printf("%-4d | %-19s | %-5d | $%-6.2f\n",
+               coincidencias[i].id, coincidencias[i].nombre, coincidencias[i].stock, coincidencias[i].precioFinal);
+    }
+
+    int idElegido = validarEntero("Ingrese el ID del producto deseado de la lista: ");
+
+    for (int i = 0; i < totalCoincidencias; i++) {
+        if (coincidencias[i].id == idElegido) return idElegido;
+    }
+
+    printf("Ese ID no esta entre las coincidencias mostradas.\n");
+    return -1;
+}
+
 //MODULO DE VENTAS
 void realizarVenta() {
     //verificacion de caja abierta
@@ -165,10 +247,27 @@ void realizarVenta() {
     v.cantidadDetalles = 0;
     v.totalPagar = 0.0;
 
+    // Se muestra el inventario actual para que el usuario vea los IDs disponibles
+    listarProductos();
+
     char continuar = 's';
     while (continuar == 's' && v.cantidadDetalles < 10) {
-        int idProdBuscar = validarEntero("Ingrese el ID del dispositivo a vender: ");
-        
+        char entradaBusqueda[50];
+        printf("Ingrese el ID o el nombre del producto a vender: ");
+        fgets(entradaBusqueda, sizeof(entradaBusqueda), stdin);
+        limpiarBufferEntrada(entradaBusqueda);
+        entradaBusqueda[strcspn(entradaBusqueda, "\n")] = 0;
+
+        int idProdBuscar = buscarProductoParaVenta(entradaBusqueda);
+
+        if (idProdBuscar == -1) {
+            printf("¿Desea intentar con otro producto? (s = si / n = no): ");
+            char bufferReintento[10];
+            fgets(bufferReintento, sizeof(bufferReintento), stdin);
+            sscanf(bufferReintento, " %c", &continuar);
+            continue;
+        }
+
         FILE* archProd = fopen("productos.dat", "rb+");
         if (archProd == NULL) {
             printf("Error: No hay productos en el inventario.\n");

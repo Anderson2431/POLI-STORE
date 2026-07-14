@@ -25,11 +25,23 @@ typedef struct Movimiento {
     char fecha[11];   // "DD/MM/AAAA" (Tiene espacio exacto para 10 caracteres + '\0')
 } Movimiento;
 
+// Estructura para el respaldo del ultimo cambio masivo de IVA (permite revertir)
+typedef struct {
+    int idProducto;
+    char tipoIVAAnterior[10];
+} BackupIVA;
+
 // --- FUNCIONES DEL MÓDULO INVENTARIO ---
 void registrarProducto();
 void editarProducto();
 void eliminarProducto();
 void listarProductos();
+
+// --- SUBMENU Y GESTION MASIVA DE IVA ---
+void menuEditarProducto();          // submenu: edicion individual + opciones de IVA
+void cambiarIvaTodos();             // cambia el IVA de TODOS los productos
+void cambiarIvaVarios();            // cambia el IVA de una lista de IDs especificos
+void revertirUltimoIva();           // revierte el ultimo cambio masivo de IVA
 
 // --- FUNCIONES DE MOVIMIENTOS E HISTÓRICO ---
 void registrarMovimiento(int id, const char* tipo, int cant);
